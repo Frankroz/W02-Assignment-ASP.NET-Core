@@ -1,0 +1,38 @@
+## [Visual Studio / .NET Core]
+bin/
+obj/
+out/
+.vs/
+.vscode/
+
+## [User Secrets & Environment Config]
+# Do NOT commit your local secrets or environment-specific settings
+appsettings.Development.json
+appsettings.Production.json
+secrets.json
+.env
+
+## [Azure Specifics]
+# Ignore local publish profiles and Azure CLI metadata
+*.pubxml
+*.pubxml.user
+.azure/
+publish/
+
+## [Databases]
+# If using SQLite locally before migrating to Azure SQL
+*.db
+*.db-shm
+*.db-wal
+
+## [Operating System Files]
+.DS_Store
+Thumbs.db
+
+## [Packages]
+# NuGet packages are restored during the Azure build process
+*.nupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
