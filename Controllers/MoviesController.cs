@@ -20,34 +20,52 @@ namespace MvcMovie.Controllers
         }
 
         // GET: Movies
-        public async Task<IActionResult> Index(string movieGenre, string searchString)
+        public async Task<IActionResult> Index(string movieGenre, string searchString, int? movieYear)
         {
             if (_context.Movie == null)
             {
-                return Problem("Entity set 'MvcMovieContext.Movie'  is null.");
+                return Problem("Entity set 'MvcMovieContext.Movie' is null.");
             }
 
-            // Use LINQ to get list of genres.
+            // 1. Get unique years for the dropdown
+            IQueryable<int> yearQuery = from m in _context.Movie
+                                        orderby m.ReleaseDate.Year descending
+                                        select m.ReleaseDate.Year;
+
             IQueryable<string> genreQuery = from m in _context.Movie
                                             orderby m.Genre
                                             select m.Genre;
+
             var movies = from m in _context.Movie
                          select m;
 
+            // 2. Filter by Search String
             if (!string.IsNullOrEmpty(searchString))
             {
                 movies = movies.Where(s => s.Title!.ToUpper().Contains(searchString.ToUpper()));
             }
 
+            // 3. Filter by Genre
             if (!string.IsNullOrEmpty(movieGenre))
             {
                 movies = movies.Where(x => x.Genre == movieGenre);
             }
 
+            // 4. NEW: Filter by Year (Year or Newer)
+            if (movieYear.HasValue)
+            {
+                movies = movies.Where(x => x.ReleaseDate.Year >= movieYear);
+            }
+
             var movieGenreVM = new MovieGenreViewModel
             {
+                // Distinct years for the select list
+                Years = new SelectList(await yearQuery.Distinct().ToListAsync()),
                 Genres = new SelectList(await genreQuery.Distinct().ToListAsync()),
-                Movies = await movies.ToListAsync()
+                Movies = await movies.ToListAsync(),
+                SearchString = searchString,
+                MovieGenre = movieGenre,
+                MovieYear = movieYear
             };
 
             return View(movieGenreVM);
